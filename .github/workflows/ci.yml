@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Test
+        run: go test -race ./...
+      - name: Smoke test (local checks only, no traffic)
+        shell: bash
+        run: |
+          go build -o vpnleak-bin.exe ./cmd/vpnleak
+          # The runner's network decides the verdict, so any exit code is
+          # acceptable; the output must just be complete and well-formed.
+          ./vpnleak-bin.exe --offline --no-color | tee out.txt || true
+          grep -q "No leaks detected\|LEAK DETECTED\|Incomplete" out.txt
+          ./vpnleak-bin.exe --offline --json > out.json || true
+          grep -q '"contacted": \[\]' out.json
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "Not gofmt'd:"; echo "$unformatted"; exit 1; fi
+      - name: go vet
+        run: go vet ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
