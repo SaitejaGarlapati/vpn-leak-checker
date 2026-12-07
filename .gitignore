@@ -1,0 +1,9 @@
+# Build output
+/vpnleak
+/vpnleak.exe
+/dist/
+
+# Test artifacts
+*.test
+*.out
+coverage.*
