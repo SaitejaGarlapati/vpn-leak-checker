@@ -1,0 +1,8 @@
+# Keep the GitHub Actions used by CI and releases up to date.
+# (There are no Go module dependencies to update.)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
