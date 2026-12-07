@@ -60,7 +60,8 @@ func TestReadmeExampleIsReal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	readme := string(data)
+	// Tolerate Windows line endings, in case a checkout or editor added them.
+	readme := strings.ReplaceAll(string(data), "\r\n", "\n")
 	const open = "```\n$ vpnleak\n"
 	start := strings.Index(readme, open)
 	if start < 0 {

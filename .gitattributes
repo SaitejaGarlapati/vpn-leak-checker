@@ -1,0 +1,3 @@
+# Use LF line endings in every checkout, including Windows: gofmt and the
+# README sample test expect them.
+* text=auto eol=lf
